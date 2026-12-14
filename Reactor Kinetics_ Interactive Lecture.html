@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reactor Kinetics: Point Kinetics, Interactive</title>
+<meta name="claude:search" content="Interactive lecture on nuclear reactor kinetics. Students click through nine slides covering neutron lifetime, prompt and delayed neutrons, the point kinetics derivation, reactivity regimes and the reactor response to a step reactivity, using sliders, graphs and animations. White background, Arial. Also known as reactor dynamics or point reactor kinetics.">
+<style>
+:root{--o:#e8742c;--b:#0070c0;--p:#7030a0;--g:#2e8b57;--r:#c0392b;--l:#d9dee5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#1c1c1c;line-height:1.5}
+.slide{display:none;max-width:960px;margin:0 auto;padding:22px 18px 110px}.slide.on{display:block}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:25px;margin:0 0 6px}h3{font-size:17px;margin:14px 0 4px}
+p{margin:6px 0}.sub{color:#555}
+.eq{background:#f4f7fb;border-left:4px solid var(--b);padding:10px 14px;margin:10px 0;font-size:17px;overflow-x:auto;white-space:nowrap}
+.card{border:2px solid var(--l);border-radius:12px;padding:14px 16px;margin:10px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.row{grid-template-columns:1fr}}
+button{font-family:inherit;font-size:15px;border:2px solid var(--b);background:#fff;color:var(--b);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{background:#eaf3fb}button.fill{background:var(--b);color:#fff}button.on2{background:var(--o);border-color:var(--o);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #7aa7d8;outline-offset:2px}
+.ctl{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+@media(max-width:560px){.ctl{grid-template-columns:100px 1fr 70px}}
+.ctl output{font-weight:bold;text-align:right}input[type=range]{width:100%;accent-color:var(--b)}
+canvas{width:100%;display:block;border:1px solid var(--l);border-radius:8px}
+.lad{border:2px solid var(--l);border-radius:12px;margin:8px 0;overflow:hidden}
+.lad>button{width:100%;text-align:left;border:0;border-radius:0;font-weight:bold;color:#222;font-size:17px;padding:12px 16px}
+.lad .bd{display:none;padding:0 16px 12px}.lad.open .bd{display:block}.lad.open{border-color:var(--b)}
+.lad.hl.open{border-color:var(--o)}.lad.hl>button{color:var(--o)}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:#eef1f5;margin-left:6px;font-weight:normal;color:#555}
+.bar{height:22px;border-radius:5px;margin:4px 0;color:#fff;font-size:13px;padding:0 8px;line-height:22px;white-space:nowrap;transition:width .2s}
+.zone{height:26px;border-radius:6px;position:relative;background:linear-gradient(90deg,#4a90d9 0 40%,#46a96b 40% 80%,#d9534f 80% 100%)}
+.zone i{position:absolute;top:-6px;width:4px;height:38px;background:#111;border-radius:2px;transition:left .1s}
+.zl{display:flex;font-size:13px;color:#555}.zl span{text-align:center}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--l);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;justify-content:center}
+.dots{display:flex;gap:6px;align-items:center}.dots b{width:11px;height:11px;border-radius:50%;background:var(--l);cursor:pointer;display:block}.dots b.on{background:var(--b)}
+.pg{font-size:13px;color:#555;min-width:110px;text-align:center}
+.prog{position:fixed;top:0;left:0;height:4px;background:var(--o);transition:width .3s;z-index:5}
+.ok{color:var(--g);font-weight:bold}.no{color:var(--r);font-weight:bold}
+.q button{display:block;width:100%;text-align:left;margin:5px 0}
+.big{font-size:20px;font-weight:bold}
+.pn{color:var(--r);font-weight:bold}.dn{color:var(--b);font-weight:bold}
+</style></head><body>
+<div class="prog" id="prog"></div>
+
+<!-- 1 -->
+<section class="slide on">
+<h1>Reactor Kinetics</h1>
+<p class="sub">How does the neutron population change in time when reactivity changes? About 15 minutes: click, drag, and explore.</p>
+<h3>How do we model changes in neutron population?</h3>
+<p class="sub">Click each level to open it. Each step down trades detail for simplicity.</p>
+<div class="lad"><button>1. Many-body quantum problem <span class="tag">most detail</span></button><div class="bd"><div class="eq">iħ ∂ₜΨ = ĤΨ</div><p>Exact in principle, impossible for a reactor.</p></div></div>
+<div class="lad"><button>2. Boltzmann transport equation</button><div class="bd"><div class="eq">(1/v)∂ψ/∂t + Ω·∇ψ + Σₜψ = ∫∫Σₛψ′ + (χₚ/4π)(1−β)∫∫νΣ_fψ′ + (1/4π)Σᵢχᵢλᵢ Cᵢ</div><p>Tracks neutrons by position, energy and direction.</p></div></div>
+<div class="lad"><button>3. Time-dependent 3D diffusion equation</button><div class="bd"><div class="eq">(1/v) ∂φ/∂t = ∇·D∇φ − Σₐφ + νΣ_fφ</div><p>Drops direction. Still a full 3D problem.</p></div></div>
+<div class="lad hl"><button>4. Point kinetics equation <span class="tag">our focus</span></button><div class="bd"><div class="eq">dn/dt = (ρ − β)/Λ · n + Σᵢ λᵢCᵢ &nbsp;&nbsp;&nbsp; dCᵢ/dt = (βᵢ/Λ) n − λᵢCᵢ</div><p>Only time remains. Simple enough to solve by hand, and accurate for many transients.</p></div></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+<h2>Neutron lifetime has two meanings</h2>
+<p class="sub">Click a card to see what it means.</p>
+<div class="row">
+<div class="card" id="m1"><h3>Free-neutron decay</h3><p>Mean time before an isolated neutron decays.</p>
+<button id="b1">Show decay</button><div id="d1" style="display:none"><div class="eq">n → p + e⁻ + ν̄ₑ</div><p>878 s or 888 s, depending on the measurement method. The disagreement is still an open question.</p></div></div>
+<div class="card" style="border-color:var(--p)"><h3>Lifetime in this lecture</h3><p>Mean time from a neutron’s birth to its slowing down, capture, absorption or leakage.</p>
+<button id="b2" class="fill">Animate one neutron</button></div></div>
+<svg viewBox="0 0 640 130" width="100%" style="border:1px solid var(--l);border-radius:8px">
+<line x1="40" y1="70" x2="610" y2="70" stroke="#888" stroke-width="3"/>
+<line x1="60" y1="55" x2="60" y2="85" stroke="#555" stroke-width="3"/><line x1="440" y1="55" x2="440" y2="85" stroke="#555" stroke-width="3"/><line x1="560" y1="55" x2="560" y2="85" stroke="#555" stroke-width="3"/>
+<text x="60" y="40" text-anchor="middle" font-size="13" font-weight="bold">Fission (PN emitted)</text>
+<text x="440" y="40" text-anchor="middle" font-size="13" font-weight="bold">DN emitted</text>
+<text x="560" y="40" text-anchor="middle" font-size="13" font-weight="bold">Loss of DN/PN</text>
+<text x="250" y="108" text-anchor="middle" font-size="15" fill="#7030a0">precursor delay (τ)</text>
+<text x="500" y="108" text-anchor="middle" font-size="15" fill="#e8742c">neutron lifetime (ℓ)</text>
+<circle id="dot" cx="60" cy="70" r="9" fill="#c0392b"/></svg>
+<p class="sub">Not to scale: ℓ is about 10–100 µs, while the precursor delay is seconds.</p>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+<h2>Prompt and delayed neutrons</h2>
+<p><span class="pn">Prompt neutrons (PN)</span>: 2–3 per fission (2.4 average), about 2 MeV, emitted at the instant of fission. <span class="dn">Delayed neutrons (DN)</span>: emitted when a fission product decays, about 0.5 MeV, roughly 1 per 100 fissions. For ²³⁵U, β = 0.65%.</p>
+<p>Pick a precursor group, then click <b>Fission!</b> to watch.</p>
+<div id="grp" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
+<canvas id="c3" style="height:270px"></canvas>
+<div style="margin-top:8px"><button class="fill" id="go3">Fission!</button></div>
+<div class="card" style="border-color:var(--o)"><b>Common misconception:</b> “delayed neutrons are slow.” They are not. The neutron is emitted almost promptly and is still fast. What is delayed is the <i>precursor decay</i> (for ⁸⁷Br, a life of about 80 s).</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+<h2>Mean neutron lifetime with delayed neutrons</h2>
+<p>PNs live for ℓ. A DN first waits for its precursor (τ), then lives ℓ. Weighting by the fractions (1 − β) and β:</p>
+<div class="eq">τ̄ = (1−β)ℓ + β(ℓ + τ) = ℓ + βτ</div>
+<div class="ctl"><label>Neutron life ℓ</label><input type="range" id="s_l" min="10" max="100" value="50"><output id="o_l"></output></div>
+<div class="ctl"><label>DN fraction β</label><input type="range" id="s_b" min="0.2" max="0.8" step="0.01" value="0.65"><output id="o_b"></output></div>
+<div class="ctl"><label>Mean precursor life τ</label><input type="range" id="s_t" min="1" max="80" step="0.5" value="12.5"><output id="o_t"></output></div>
+<div class="card"><div class="bar" id="bl" style="background:var(--o)"></div><div class="bar" id="bt" style="background:var(--p)"></div>
+<p id="t4"></p><p class="sub">Bars are on a log scale. In a typical LWR ℓ ≈ 10–100 µs and βτ ≈ 0.1 s, so τ̄ ≈ βτ: delayed neutrons dominate the average, and that is what makes reactors controllable.</p></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+<h2>Deriving the point kinetics equations</h2>
+<p class="sub">Step through the derivation. Click <b>Next step</b> to reveal each stage.</p>
+<div id="steps"></div>
+<button class="fill" id="nx">Next step</button> <button id="rs">Reset</button>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+<h2>Reactivity regimes</h2>
+<p>Reactivity ρ = (k − 1)/k, here in dollars: $1 = β. Drag the slider.</p>
+<div class="ctl"><label>Reactivity ρ</label><input type="range" id="s_r" min="-1" max="1.5" step="0.01" value="0.3"><output id="o_r"></output></div>
+<div style="padding:8px 4px 0"><div class="zone"><i id="mk"></i></div>
+<div class="zl"><span style="width:40%">subcritical (ρ &lt; 0)</span><span style="width:40%">delayed supercritical (0 &lt; ρ &lt; β)</span><span style="width:20%">super-prompt</span></div></div>
+<div class="card" id="r6"></div>
+<div class="row"><div class="card"><b>Delayed criticality</b><p>Critical with PNs and DNs together. DNs are needed for the population to grow, so the period is long and controllable.</p></div>
+<div class="card"><b>Prompt criticality (ρ ≥ β)</b><p>Critical with PNs alone. DNs are not needed, and the period is very short.</p></div></div>
+<div class="eq">dn/dt = (ρ − β)/Λ · n + Σ λᵢCᵢ</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+<h2>Response to a step in reactivity</h2>
+<p>A small step ρ is inserted at t = 0 in a critical reactor (no feedback). The solution is two exponentials: a fast <span style="color:var(--r)"><b>transient</b></span> and a slow <span style="color:var(--g)"><b>stable</b></span> rise.</p>
+<div class="eq">n(t)/n₀ = [β/(β−ρ)] e^{λρt/(β−ρ)} − [ρ/(β−ρ)] e^{−(β−ρ)t/Λ}</div>
+<div class="ctl"><label>Step ρ ($)</label><input type="range" id="s_p" min="-1" max="0.8" step="0.01" value="0.3"><output id="o_p"></output></div>
+<div class="ctl"><label>Generation time Λ</label><input type="range" id="s_L" min="10" max="100" value="50"><output id="o_L"></output></div>
+<div style="margin:6px 0"><button id="w1" class="fill">Transient: 0–100 ms</button> <button id="w2">Stable: 0–120 s (log)</button> <button id="rp">▶ Replay step</button></div>
+<canvas id="c7" style="height:300px"></canvas>
+<div class="card" id="r7"></div>
+<p class="sub">Model: one effective delayed group (λ = 0.08 s⁻¹, β = 0.0065), valid for ρ well below β.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide"><h2>Quick check</h2><p class="sub">Three questions. Click an answer.</p><div id="quiz"></div></section>
+
+<!-- 9 -->
+<section class="slide">
+<h2>Summary</h2>
+<div class="row">
+<div class="card"><b>1. Two lifetimes</b><p>Free-neutron decay is about 880 s. In kinetics, lifetime means birth to loss, ℓ ≈ 10–100 µs.</p></div>
+<div class="card"><b>2. Two kinds of neutrons</b><p>PNs (about 2 MeV) appear at fission. DNs (about 0.5 MeV) are fast too, but wait for precursor decay.</p></div>
+<div class="card"><b>3. Delay sets the pace</b><p>τ̄ = ℓ + βτ ≈ βτ, thousands of times longer than ℓ.</p></div>
+<div class="card"><b>4. From diffusion to point kinetics</b><p>Separate space and time, keep the fundamental mode, add precursors.</p></div>
+<div class="card"><b>5. Reactivity regimes</b><p>ρ &lt; β: delayed critical, controllable. ρ ≥ β: prompt critical, very short period.</p></div>
+<div class="card"><b>6. Step response</b><p>A prompt jump β/(β−ρ), then a stable exponential with period T ≈ (β−ρ)/(λρ), on the order of 100 s.</p></div></div>
+<div class="eq">dn/dt = (ρ − β)/Λ · n + Σ λᵢCᵢ &nbsp;&nbsp; dCᵢ/dt = (βᵢ/Λ) n − λᵢCᵢ</div>
+<button class="fill" onclick="go(0)">Restart</button>
+</section>
+
+<div class="nav"><button id="pv">Back</button><div class="dots" id="dots"></div><span class="pg" id="pg"></span><button id="nxt" class="fill">Next</button></div>
+
+<script>
+const $=id=>document.getElementById(id),S=[...document.querySelectorAll('.slide')],mins=[1,2,2,2,2,2,2,1,1];let cur=0,draw={};
+$('dots').innerHTML=S.map((_,i)=>`<b onclick="go(${i})" title="Slide ${i+1}"></b>`).join('');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('on',j==cur));
+document.querySelectorAll('.dots b').forEach((d,j)=>d.classList.toggle('on',j==cur));
+$('prog').style.width=(cur+1)/S.length*100+'%';$('pg').textContent=`${cur+1} / ${S.length} · ~${mins[cur]} min`;
+if(draw[cur])draw[cur]();window.scrollTo(0,0)}
+$('pv').onclick=()=>go(cur-1);$('nxt').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(cur+1);if(e.key=='ArrowLeft')go(cur-1)});
+addEventListener('resize',()=>{if(draw[cur])draw[cur]()});
+
+/* 1 ladder */
+document.querySelectorAll('.lad>button').forEach(b=>b.onclick=()=>b.parentNode.classList.toggle('open'));
+/* 2 */
+$('b1').onclick=()=>{const d=$('d1');d.style.display=d.style.display=='none'?'block':'none'};
+let a2=0;$('b2').onclick=()=>{const t0=performance.now(),id=++a2,dot=$('dot');(function f(n){if(id!=a2)return;const e=(n-t0)/1000;let x;
+if(e<2.6)x=60+380*(e/2.6);else if(e<3.0)x=440;else if(e<3.8)x=440+120*((e-3)/.8);else x=560;
+dot.setAttribute('cx',x);dot.setAttribute('fill',x>=440&&e>=2.6?'#2a7fd0':'#c0392b');if(e<4.2)requestAnimationFrame(f)})(t0)};
+/* helpers */
+function ctx(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.font='13px Arial';return[g,w,h]}
+function fmt(v){const a=Math.abs(v);return a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):a==0?'0':v.toPrecision(2)}
+function plot(c,ser,o){const[g,w,h]=ctx(c),L=60,R=14,T=12,B=42,pw=w-L-R,ph=h-T-B;
+let all=ser.flatMap(s=>s.y.filter(v=>isFinite(v)&&(!o.log||v>0)));let lo=Math.min(...all),hi=Math.max(...all);
+const f=o.log?Math.log10:v=>v;let a=f(lo),b=f(hi);if(o.log){a=Math.floor(a);b=Math.ceil(b);if(b==a)b++}else{const p=(b-a||1)*.1;a-=p;b+=p}
+const X=t=>L+(t-o.x0)/(o.x1-o.x0)*pw,Y=v=>T+ph-(f(v)-a)/(b-a)*ph;g.strokeStyle='#e3e7ec';g.fillStyle='#555';g.lineWidth=1;g.textAlign='right';
+if(o.log){for(let i=a;i<=b;i++){const y=Y(10**i);g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(i>=0&&i<=4?10**i:'1e'+i,L-6,y+4)}}
+else for(let k=0;k<=5;k++){const v=a+(b-a)*k/5,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(fmt(v),L-6,y+4)}
+g.textAlign='center';for(let k=0;k<=5;k++){const t=o.x0+(o.x1-o.x0)*k/5,x=X(t);g.beginPath();g.moveTo(x,T);g.lineTo(x,T+ph);g.stroke();g.fillText(fmt(t),x,T+ph+16)}
+g.fillText(o.xl,L+pw/2,h-6);g.save();g.translate(14,T+ph/2);g.rotate(-Math.PI/2);g.fillText(o.yl,0,0);g.restore();
+const lim=o.upto==null?1e9:o.upto;
+ser.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.w||2.5;g.setLineDash(s.d||[]);g.beginPath();let st=0;
+s.x.forEach((t,i)=>{if(t>lim||!isFinite(s.y[i])||(o.log&&s.y[i]<=0)){st=0;return}const x=X(t),y=Math.max(T,Math.min(T+ph,Y(s.y[i])));st?g.lineTo(x,y):g.moveTo(x,y);st=1});g.stroke()});g.setLineDash([])}
+/* 3 */
+const G=[['⁸⁷Br',80],['¹³⁷I / ⁸⁸Br',30],['¹³⁸I, ⁸⁹Br…',9],['¹³⁹I, ⁹⁰Br…',2.5],['¹⁴⁰I, Kr',0.7],['Br, Rb, As…',0.3]];let gi=0,a3=0;
+$('grp').innerHTML=G.map((x,i)=>`<button data-i="${i}">Group ${i+1}: ${x[0]}, ${x[1]} s</button>`).join('');
+function sel(){document.querySelectorAll('#grp button').forEach((b,i)=>b.className=i==gi?'on2':'')}
+$('grp').onclick=e=>{const i=e.target.dataset.i;if(i!=null){gi=+i;sel();f3(-1)}};
+function dot(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function f3(e){const[g,w,h]=ctx($('c3')),cx=w*.38,cy=h/2,tau=G[gi][1];g.textAlign='center';
+if(e<0.4){dot(g,cx,cy,28,'#0070c0');g.fillStyle='#fff';g.font='bold 14px Arial';g.fillText('²³⁵U',cx,cy+5);g.font='13px Arial';
+if(e>=0){dot(g,cx-34-(0.4-e)*450,cy,6,'#888')}else{g.fillStyle='#555';g.textAlign='left';g.fillText('Click “Fission!” to start.',12,24)}return}
+const d=Math.min(70,(e-0.4)*200),A=[cx-d,cy+d*.35],B=[cx+d,cy-d*.35],tw=Math.max(0,Math.min(3,e-0.9))/3*tau,out=e>3.9;
+dot(g,B[0],B[1],18,'#999');dot(g,A[0],A[1],20,out?'#999':'#e8742c');
+if(!out&&e>0.9){g.strokeStyle='#e8742c';g.lineWidth=2;g.beginPath();g.arc(A[0],A[1],24+3*Math.sin(e*8),0,7);g.stroke()}
+g.fillStyle='#222';g.fillText(G[gi][0],A[0],A[1]+38);g.fillText('fission product',B[0],B[1]+34);
+[[-.7,-.7],[.6,.8],[.95,-.3]].forEach(v=>{const s=(e-0.4)*380;dot(g,cx+v[0]*s,cy+v[1]*s,5,'#c0392b')});
+if(out){const s=(e-3.9)*190;dot(g,A[0]-.8*s,A[1]-.6*s,6,'#2a7fd0')}
+g.textAlign='left';g.fillStyle='#c0392b';g.font='bold 14px Arial';g.fillText('● PN: fast (≈2 MeV), emitted at t = 0',12,22);g.fillStyle='#2a7fd0';g.fillText('● DN: ≈0.5 MeV, emitted after the precursor decays',12,42);
+g.fillStyle='#222';g.fillText(out?`DN emitted at t ≈ ${tau} s`:`t = ${tw.toFixed(tw<10?1:0)} s (time compressed)`,12,h-14);g.font='13px Arial'}
+$('go3').onclick=()=>{const id=++a3,t0=performance.now();(function s(n){if(id!=a3)return;const e=(n-t0)/1000;f3(Math.min(e,5.6));if(e<5.6)requestAnimationFrame(s)})(t0)};
+draw[2]=()=>{sel();f3(-1)};
+/* 4 */
+function u4(){const l=+$('s_l').value,b=+$('s_b').value/100,t=+$('s_t').value;$('o_l').textContent=l+' µs';$('o_b').textContent=(b*100).toFixed(2)+'%';$('o_t').textContent=t+' s';
+const lt=l*1e-6,tb=lt+b*t,W=v=>Math.max(4,(Math.log10(v)+5.2)/7.4*100);
+$('bl').style.width=W(lt)+'%';$('bl').textContent='ℓ = '+l+' µs';$('bt').style.width=W(tb)+'%';$('bt').textContent='τ̄ = '+(tb*1000).toFixed(1)+' ms';
+$('t4').innerHTML=`τ̄ = ℓ + βτ = <b>${(tb*1000).toFixed(1)} ms</b>, which is <b>${Math.round(tb/lt).toLocaleString()}×</b> the neutron life ℓ.`}
+['s_l','s_b','s_t'].forEach(i=>$(i).oninput=u4);draw[3]=u4;
+/* 5 */
+const ST=[['Start: 3D time-dependent diffusion','(1/v) ∂φ/∂t = ∇·D∇φ − Σₐφ + νΣ_fφ','The starting model: neutron flux φ(r,t) in space and time.'],
+['Separate variables: φ(r,t) = ψ(r) n(t)','∇²ψ + B²ψ = 0, &nbsp; B² = (νΣ_f − Σₐ − α/v)/D','The space part is a Helmholtz equation with eigenfunctions ψₘ = cos(mπx/a).'],
+['The time part: modes decay or grow','dnₘ/dt = αₘnₘ ⇒ nₘ = nₘ(0)e^{αₘt}','Higher modes die out much faster, so only the fundamental mode survives.'],
+['Define k and ℓ','k = νΣ_f/(Σₐ + DB²), &nbsp; ℓ = 1/[v(Σₐ + DB²)] ⇒ dn/dt = (k−1)/ℓ · n','k = production rate / loss rate. ℓ is the neutron lifetime.'],
+['Add delayed neutrons','dn/dt = −n/ℓ + (k n/ℓ)(1−β) + λC','Loss rate, prompt production (fraction 1−β), and DN production from precursor decay.'],
+['One DN = one precursor','dC/dt = (kβ/ℓ) n − λC','Precursors are produced at the DN production rate and lost by decay.'],
+['Use ρ = (k−1)/k and Λ = ℓ/k','dn/dt = (ρ−β)/Λ · n + Σᵢ λᵢCᵢ &nbsp;&nbsp; dCᵢ/dt = (βᵢ/Λ) n − λᵢCᵢ','Six precursor groups give the point kinetics equations.']];let ns=0;
+function u5(){$('steps').innerHTML=ST.slice(0,ns+1).map((s,i)=>`<div class="card" style="border-color:${i==ns?'var(--b)':'var(--l)'}"><b>${i+1}. ${s[0]}</b><div class="eq">${s[1]}</div><p>${s[2]}</p></div>`).join('');$('nx').disabled=ns>=ST.length-1;$('nx').style.opacity=ns>=ST.length-1?.4:1}
+$('nx').onclick=()=>{ns++;u5()};$('rs').onclick=()=>{ns=0;u5()};draw[4]=u5;
+/* 6 */
+const B=0.0065,LM=0.08;
+function u6(){const r=+$('s_r').value,rho=r*B;$('o_r').textContent=(r>=0?'+':'')+r.toFixed(2)+' $';$('mk').style.left=`calc(${(r+1)/2.5*100}% - 2px)`;let h,T;
+if(r<0){h='<span style="color:#2f6fb0" class="big">Subcritical</span><p>Power falls. After a prompt drop it decays slowly, governed by the long-lived precursors.</p>'}
+else if(r==0){h='<span class="big">Exactly critical</span><p>Steady state: production equals loss.</p>'}
+else if(r<1){T=(B-rho)/(LM*rho);h=`<span class="big ok">Delayed supercritical</span><p>Power rises only because DNs contribute. Stable period T ≈ (β−ρ)/(λρ) = <b>${T>1000?T.toFixed(0):T.toFixed(1)} s</b>. Controllable.</p>`}
+else if(r==1){h='<span class="big" style="color:var(--o)">Prompt critical</span><p>Prompt neutrons alone sustain the chain. Periods drop to milliseconds.</p>'}
+else{T=50e-6/(rho-B);h=`<span class="big no">Super-prompt critical</span><p>Prompt neutrons alone grow the population. With Λ = 50 µs, T ≈ Λ/(ρ−β) = <b>${(T*1000).toFixed(2)} ms</b>. Very short period.</p>`}
+$('r6').innerHTML=h+`<p class="sub">ρ = ${(rho*1e5).toFixed(0)} pcm (β = 650 pcm)</p>`}
+$('s_r').oninput=u6;draw[5]=u6;
+/* 7 */
+let win=1,rep=null,a7=0;
+function u7(){const p=+$('s_p').value,rho=p*B,Lm=+$('s_L').value*1e-6;$('o_p').textContent=(p>=0?'+':'')+p.toFixed(2)+' $';$('o_L').textContent=$('s_L').value+' µs';
+const N=300,x1=win?0.1:120,x=[],s=[],tr=[],n=[];for(let i=0;i<=N;i++){const t=x1*i/N;x.push(t);const a=B/(B-rho)*Math.exp(LM*rho*t/(B-rho)),b=-rho/(B-rho)*Math.exp(-(B-rho)*t/Lm);s.push(a);tr.push(b);n.push(a+b)}
+const sh=win?[{x,y:s,c:'#2e8b57',d:[6,4],w:2},{x,y:tr,c:'#c0392b',d:[6,4],w:2}]:[{x,y:s,c:'#2e8b57',d:[6,4],w:2}];
+plot($('c7'),[{x,y:n,c:'#0070c0',w:3},...sh],{x0:0,x1,xl:win?'time (s)':'time (s), log vertical axis',yl:'n(t)/n₀',log:!win,upto:rep});
+const T=rho!=0?(B-rho)/(LM*rho):Infinity;$('r7').innerHTML=`Prompt jump: n rises to β/(β−ρ) = <b>${(B/(B-rho)).toFixed(2)}×</b> within a few ×Λ/(β−ρ) = <b>${(Lm/(B-rho)*1000).toFixed(1)} ms</b>. Then the stable change has period T = (β−ρ)/(λρ) = <b>${isFinite(T)?T.toFixed(1)+' s':'∞'}</b> ${T<0?'(decay time constant)':''}.<br><span style="color:#2e8b57">green: stable</span>, <span style="color:#c0392b">red: transient</span>, <span style="color:#0070c0">blue: total</span>`}
+function setw(v){win=v;$('w1').className=v?'fill':'';$('w2').className=v?'':'fill';a7++;rep=null;u7()}
+$('w1').onclick=()=>setw(1);$('w2').onclick=()=>setw(0);['s_p','s_L'].forEach(i=>$(i).oninput=()=>{a7++;rep=null;u7()});
+$('rp').onclick=()=>{const my=++a7,t0=performance.now(),x1=win?0.1:120;(function f(n){if(my!=a7)return;const e=Math.min(1,(n-t0)/2500);rep=x1*e;u7();if(e<1)requestAnimationFrame(f);else rep=null})(t0)};
+draw[6]=()=>{a7++;rep=null;u7()};
+/* 8 */
+const Q=[['Delayed neutrons are emitted at roughly what energy?',['Thermal (0.025 eV)','About 0.5 MeV (fast)','About 2 MeV, same as PNs'],1,'Right: they are born fast. The delay comes from the precursor’s decay, not from slow neutrons.'],
+['A reactor is at ρ = 0.5 β. It is…',['Delayed supercritical','Prompt critical','Subcritical'],0,'Right: ρ is between 0 and β, so DNs are needed for growth and the period is long.'],
+['Why is τ̄ ≈ βτ instead of ≈ ℓ?',['Precursor delays are seconds, so even a 0.65% fraction adds tens of ms','Prompt neutrons live seconds','β is larger than 1'],0,'Right: βτ ≈ 0.0065 × 12.5 s ≈ 81 ms, far above ℓ ≈ 50 µs.']];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="card q" id="q${i}"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button onclick="ans(${i},${j})">${o}</button>`).join('')}<div id="f${i}"></div></div>`).join('');
+function ans(i,j){const q=Q[i];$('f'+i).innerHTML=j==q[2]?`<p class="ok">Correct. ${q[3]}</p>`:`<p class="no">Not quite. Try another option.</p>`}
+go(0);
+</script></body></html>
